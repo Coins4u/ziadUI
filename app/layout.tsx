@@ -15,6 +15,7 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://uicomponent.dev"),
   title: "Ziad UI Labs — Production-Ready UI for Modern SaaS",
   description:
     "Premium Tailwind CSS and React component libraries. Built for Next.js 15, Tailwind v4, and TypeScript.",

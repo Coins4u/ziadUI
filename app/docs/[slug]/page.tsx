@@ -14,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
   if (!product) return { title: "Documentation — Ziad UI Labs" };
   return {
     title: `${product.name} Docs — Ziad UI Labs`,
-    description: `Documentation for ${product.name}.`,
+    description: product.tagline,
   };
 }
 
@@ -32,15 +32,9 @@ export default async function DocPage({ params }: Props) {
         <h1 className="mt-6 font-mono text-2xl font-semibold text-white sm:text-3xl">
           {product.name}
         </h1>
-        <p className="mt-2 text-white/50">Package documentation</p>
+        <p className="mt-3 text-lg leading-relaxed text-white/55">{product.tagline}</p>
 
         <div className="mt-10 space-y-6 rounded-xl border border-white/[0.08] bg-[#12161F] p-6">
-          <section>
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-white/40">
-              Overview
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-white/60">{product.tagline}</p>
-          </section>
           <section>
             <h2 className="text-sm font-semibold uppercase tracking-wider text-white/40">
               Install

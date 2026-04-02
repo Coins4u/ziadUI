@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
 import type { SendMailOptions } from "nodemailer";
 import {
+  buildAdminOrderNotifyHtml,
+  buildAdminOrderNotifyText,
   buildInvoiceEmailHtml,
   INVOICE_FROM_ADDRESS,
 } from "@/lib/invoice-email-html";
@@ -153,6 +155,43 @@ export async function POST(request: Request) {
       { error: "We could not send the email. Please try again or contact support." },
       { status: 502 },
     );
+  }
+
+  const adminNotifyRaw =
+    process.env.ADMIN_ORDER_NOTIFY_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+  const adminNotifyTo =
+    adminNotifyRaw && isValidEmail(adminNotifyRaw) ? adminNotifyRaw : undefined;
+  if (adminNotifyRaw && !adminNotifyTo) {
+    console.warn(
+      "[send-invoice] ADMIN_ORDER_NOTIFY_EMAIL / SMTP_USER invalid; admin notification skipped.",
+    );
+  }
+
+  const submittedAtIso = new Date().toISOString();
+  const adminParams = {
+    buyerName: fullName,
+    buyerEmail: email,
+    country,
+    productName: product.name,
+    productSlug: product.slug,
+    amountFormatted,
+    paymentUrl,
+    submittedAtIso,
+  };
+
+  if (adminNotifyTo) {
+    try {
+      await transporter.sendMail({
+        from: `"${FROM_NAME}" <${INVOICE_FROM_ADDRESS}>`,
+        to: adminNotifyTo,
+        replyTo: email,
+        subject: `[${BRAND_NAME}] Order request: ${product.name} — ${email}`,
+        text: buildAdminOrderNotifyText(adminParams),
+        html: buildAdminOrderNotifyHtml(adminParams),
+      });
+    } catch (e) {
+      console.error("[send-invoice] admin notification failed", e);
+    }
   }
 
   return NextResponse.json({ ok: true });
